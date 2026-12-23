@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.10.3
+
+适配 DeepSeek Harness 0.3.0-rc.4。
+
+- 六条 `/dsh-wallpaper/*` 路由显式声明 WebServer `auth: 'required'`；删除对已移除的
+  `connection.requestRejection` 的调用，保留回环 Host/Origin 栅栏作为第二道防线。
+- `engines.dsh` 收紧为顶层 `^0.3.0-rc.4`，删除重复且无效的 `dsh.engines` 声明。
+- README 明确字体和字号的优先级：原生字体会盖住插件字体；字号缩放非 100% 时插件接管
+  字号变量，恢复 100% 交还原生设置。
+- 测试从 60 条改为 59 条：删除三条已移除 Connection 行为的测试，新增「每条路由显式
+  要求认证」与「manifest 顶层 DSH 版本闸门」两条测试。
+
 ## 0.10.2
 
 只修文档与市场文案，没有代码改动，也不需要迁移。

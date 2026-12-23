@@ -66,7 +66,9 @@ Uninstall with `plugin_manager` `remove_bundle` (`target: dsh-wallpaper`); the i
 
 ## HTTP API
 
-Every route is fenced to a same-origin loopback request (`Host`, loopback peer, `sec-fetch-site`, `Origin`), because plugin routes bypass the Web page's own authentication.
+Every route declares WebServer `auth: 'required'`; the same-origin loopback fence
+(`Host`, loopback peer, `sec-fetch-site`, `Origin`) stays as a second line of defense. The removed
+`connection.requestRejection` API is no longer called.
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -77,10 +79,24 @@ Every route is fenced to a same-origin loopback request (`Host`, loopback peer, 
 | GET | `/dsh-wallpaper/assets/<id>` | image bytes, immutable cache, sha256 ETag |
 | GET/HEAD | `/dsh-wallpaper/fonts/<file>` | bundled font / preview subset / OFL text; the name must be listed in the manifest; immutable cache + sha256 ETag/304 |
 
+## Compatibility
+
+| Item | Requirement |
+| --- | --- |
+| DeepSeek Harness | `^0.3.0-rc.4` (tested on 0.3.0-rc.4) |
+| Node.js | `>=24.9` (DSH requires 24.22.3+; this plugin uses no newer syntax) |
+
+Frontend hooks to re-check on upgrade (present on 0.3.0-rc.4): the
+`settings.section` / `settings.section.icon` / `sidebar.brand.mark` / `sidebar.brand.name`
+slots, the `data-ds-dark-theme` / `data-composer-card` / `data-trigger-menu` /
+`data-changed-files` / `data-presented-file` DOM hooks, the `_sidebarCol` class hint,
+the `--dsw-specific-sidebar-fill` / `--dsw-specific-input-major` / `--dsw-specific-bubble`
+theme tokens, and `ctx.theme.overrideTokens` / `theme/change`.
+
 ## Development
 
 ```sh
-npm run check        # rebuild bundle + verify font payload + syntax check + 60 behaviour tests
+npm run check        # rebuild bundle + verify font payload + syntax check + 59 behaviour tests
 npm test             # tests only
 npm run build        # rebuild lib/client.js (inlines wallpaper data URIs + font manifest)
 npm run fonts        # regenerate the bundled fonts (fonttools + brotli + network; sources pinned)
@@ -120,9 +136,9 @@ The wallpaper is a permanent full-viewport layer, so its cost is bounded on purp
 - The sidebar override also sets the documented `--dsw-specific-sidebar-fill` token, so surfaces that read it (the Windows title bar) stay translucent.
 - Two Host processes sharing one data directory do not merge writes (normally there is exactly one Desktop process); edits made by hand are picked up after a Host restart.
 - The font subsets cover GB2312 (6763 hanzi) plus Latin/punctuation/full-width forms; rare glyphs fall back to the system font, so mixed lines can differ slightly. Only weight 400 ships — `500/600` is synthesized by the browser.
-- If the native *Appearance → Text font* field is set, its inline `<body>` value wins over the plugin's choice; clear it to let the plugin apply.
+- The native *Appearance → Text font* field writes inline `<body>` values that win over the plugin's font choice; clear it to let the plugin apply. A non-100% text scale writes the body font-size variables and takes over the native sizes; return it to 100% to hand them back.
 - The text scale targets Harness typography tokens and the conversation/code/terminal sizes; icons and spacing do not scale (this is a font scale, not a UI zoom).
-- The 60 tests cover behaviour, not aesthetics.
+- The 59 tests cover behaviour, not aesthetics.
 
 ## Data integrity
 

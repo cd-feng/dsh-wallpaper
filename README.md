@@ -4,7 +4,7 @@
 
 ![CI](https://github.com/cd-feng/dsh-wallpaper/actions/workflows/ci.yml/badge.svg)
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![DSH](https://img.shields.io/badge/DeepSeek%20Harness-%E2%89%A50.2.2--rc.1-4B6BFB)
+![DSH](https://img.shields.io/badge/DeepSeek%20Harness-%5E0.3.0--rc.4-4B6BFB)
 
 ## 特性
 
@@ -85,7 +85,9 @@ target: dsh-wallpaper
 
 ## HTTP 接口
 
-所有路由都 fence 到「同源 loopback」请求（`Host` 头、loopback 对端、`sec-fetch-site`、`Origin`），因为 plugin 路由不经过 Web 页面自身的登录鉴权。
+所有路由都声明 WebServer 的 `auth: 'required'`；在此之上仍保留同源 loopback 栅栏
+（`Host` 头、loopback 对端、`sec-fetch-site`、`Origin`）作为第二道防线。不再调用已移除的
+`connection.requestRejection`。
 
 | 方法 | 路径 | 作用 |
 |---|---|---|
@@ -96,10 +98,24 @@ target: dsh-wallpaper
 | GET | `/dsh-wallpaper/assets/<id>` | 图片字节，`immutable` 缓存 + sha256 ETag |
 | GET/HEAD | `/dsh-wallpaper/fonts/<file>` | 打包字体 / 预览子集 / OFL 文本；文件名必须出现在 manifest 里，`immutable` 缓存 + sha256 ETag/304 |
 
+## 兼容性
+
+| 项 | 要求 |
+| --- | --- |
+| DeepSeek Harness | `^0.3.0-rc.4`（实测 0.3.0-rc.4） |
+| Node.js | `>=24.9`（DSH 需 24.22.3+；插件自身未用新语法） |
+
+升级时要复核的前端接点（0.3.0-rc.4 实测仍在）：`settings.section` /
+`settings.section.icon` / `sidebar.brand.mark` / `sidebar.brand.name` 四个 slot、
+`data-ds-dark-theme` / `data-composer-card` / `data-trigger-menu` /
+`data-changed-files` / `data-presented-file` 五个 DOM 钩子、`_sidebarCol` 类名提示、
+`--dsw-specific-sidebar-fill` / `--dsw-specific-input-major` / `--dsw-specific-bubble`
+等主题 token，以及 `ctx.theme.overrideTokens` 与 `theme/change`。
+
 ## 开发
 
 ```sh
-npm run check        # 重新生成 bundle + 校验字体载荷 + 语法检查 + 60 条行为测试
+npm run check        # 重新生成 bundle + 校验字体载荷 + 语法检查 + 59 条行为测试
 npm test             # 只跑测试
 npm run build        # 只重新生成 lib/client.js（内联壁纸 data URI + 字体 manifest）
 npm run fonts        # 重新生成打包字体（仅换字体源时需要；需 fonttools + brotli + 网络）
@@ -185,9 +201,9 @@ dsh-wallpaper/
 - 自定义图的缩略图直接复用原图，没有服务端缩放。
 - 两个 Host 进程同时指向同一数据目录时不会合并写入（正常只有一个 Desktop 进程）；手改文件后需重启 Host 半才会重新读盘。
 - 字体子集只覆盖 GB2312（6763 汉字）+ 拉丁/标点/全角；生僻字回退系统字体，混排时字形会有差异。只打包 400 字重，`font-weight:500/600` 由浏览器合成加粗，观感略逊于真粗体。
-- 若曾在 Harness 原生「外观 → 字体」里设置了正文字体，那边的 `<body>` 内联值优先级更高，会盖住插件的选择；把原生设置清空即可。
+- 字体与 Harness 原生设置是两套来源：原生「外观 → 字体」写 `<body>` 内联值，优先级更高，会盖住插件字体选择；清空原生字体即可让插件生效。字号缩放非 100% 时会写 body 字号变量并接管原生字号，恢复 100% 即交还原生设置。
 - 字号缩放作用于 Harness 的排版 token 与正文/代码/终端字号；图标、间距不缩放（是「字号缩放」而不是界面缩放）。
-- 行为测试覆盖 60 条契约，**不覆盖观感**——颜色、通透度、字体是否好看要人眼看。
+- 行为测试覆盖 59 条契约，**不覆盖观感**——颜色、通透度、字体是否好看要人眼看。
 
 ## 数据完整性
 
