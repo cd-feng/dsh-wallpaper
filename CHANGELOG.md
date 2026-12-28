@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.4
+
+- 将 `engines.dsh` 改为 `>=0.3.0-rc.1`，不再因 0.3 系列上限而拒载 DSH 0.4。
+
 ## 0.10.3
 
 适配 DeepSeek Harness 0.3.0-rc.4。

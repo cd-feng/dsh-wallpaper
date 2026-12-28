@@ -15,9 +15,9 @@ import test, { after } from "node:test";
 
 import { apply, dataDirFor, dshHome, hostProfileFor, isTrustedRequest } from "../lib/index.js";
 
-test("manifest pins the 0.3 DSH engine at the top level", () => {
+test("manifest sets a minimum DSH version without an upper bound", () => {
   const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
-  assert.equal(manifest.engines.dsh, "^0.3.0-rc.4");
+  assert.equal(manifest.engines.dsh, ">=0.3.0-rc.1");
   assert.equal(manifest.dsh.engines, undefined);
 });
 

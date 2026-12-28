@@ -4,7 +4,7 @@
 
 ![CI](https://github.com/cd-feng/dsh-wallpaper/actions/workflows/ci.yml/badge.svg)
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![DSH](https://img.shields.io/badge/DeepSeek%20Harness-%5E0.3.0--rc.4-4B6BFB)
+![DSH](https://img.shields.io/badge/DeepSeek%20Harness-%3E%3D0.3.0--rc.1-4B6BFB)
 
 ## 特性
 
@@ -102,10 +102,10 @@ target: dsh-wallpaper
 
 | 项 | 要求 |
 | --- | --- |
-| DeepSeek Harness | `^0.3.0-rc.4`（实测 0.3.0-rc.4） |
+| DeepSeek Harness | `>=0.3.0-rc.1`（不设版本上限） |
 | Node.js | `>=24.9`（DSH 需 24.22.3+；插件自身未用新语法） |
 
-升级时要复核的前端接点（0.3.0-rc.4 实测仍在）：`settings.section` /
+升级时要复核的前端接点：`settings.section` /
 `settings.section.icon` / `sidebar.brand.mark` / `sidebar.brand.name` 四个 slot、
 `data-ds-dark-theme` / `data-composer-card` / `data-trigger-menu` /
 `data-changed-files` / `data-presented-file` 五个 DOM 钩子、`_sidebarCol` 类名提示、

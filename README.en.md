@@ -83,10 +83,10 @@ Every route declares WebServer `auth: 'required'`; the same-origin loopback fenc
 
 | Item | Requirement |
 | --- | --- |
-| DeepSeek Harness | `^0.3.0-rc.4` (tested on 0.3.0-rc.4) |
+| DeepSeek Harness | `>=0.3.0-rc.1` (no upper bound) |
 | Node.js | `>=24.9` (DSH requires 24.22.3+; this plugin uses no newer syntax) |
 
-Frontend hooks to re-check on upgrade (present on 0.3.0-rc.4): the
+Frontend hooks to re-check on upgrade: the
 `settings.section` / `settings.section.icon` / `sidebar.brand.mark` / `sidebar.brand.name`
 slots, the `data-ds-dark-theme` / `data-composer-card` / `data-trigger-menu` /
 `data-changed-files` / `data-presented-file` DOM hooks, the `_sidebarCol` class hint,
